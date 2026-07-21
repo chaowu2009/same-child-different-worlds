@@ -1,0 +1,412 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{url}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{Same Agent, Different Contexts: Decomposing Priming and Accumulated
+History in the Cultural Behavior of Memory-Augmented LLM Agents}
+
+\author{\IEEEauthorblockN{Chao Wu, Ph.D.}
+\IEEEauthorblockA{\textit{Innovation Lab LLC} \\
+Clarksville, MD 21029, USA}}
+
+\maketitle
+
+\begin{abstract}
+When large language model (LLM) agents are placed in different cultural
+environments, they produce culturally differentiated behavior. That such
+behavior tracks the environment is expected and, by itself, uninformative:
+it may reflect nothing more than the model following the environment
+description currently in its context (priming). We ask a sharper question:
+how much of the environmental effect is carried by immediate context, and how
+much by \emph{accumulated autobiographical history} stored in memory across a
+simulated developmental trajectory? Using a counterfactual twin design, we
+raise a single agent (``Wen'') through an identical sequence of 30 life events
+spanning simulated ages 10--20, varying only the environment's behavioral
+responses (family-obligation oriented vs.\ autonomy oriented) and the memory
+condition (no history, generic history, full autobiographical history).
+Across 300 independent trajectories on two model backends and 6{,}600 blind
+assessments, we find that the priming component is statistically
+indistinguishable from zero on all four measured value dimensions, whereas the
+accumulated-history component is large and correctly signed
+(e.g., family obligation $+24.4$ and $+24.1$ raw points on the two backends;
+$95\%$ CIs excluding zero). The effect grows with simulated age only under
+full history, and it replicates across both backends at comparable magnitude
+on three of four dimensions. These results indicate that, in this setting, the
+cultural differentiation of memory-augmented agents is driven predominantly by
+accumulated experience rather than by prompt-level priming, and they provide a
+reusable estimand and pipeline for separating the two.
+\end{abstract}
+
+\begin{IEEEkeywords}
+large language models, autonomous agents, memory, cultural psychology,
+counterfactual design, behavioral consistency
+\end{IEEEkeywords}
+
+\section{Introduction}
+\label{sec:intro}
+
+Large language model (LLM) agents are increasingly used to simulate human
+populations, to role-play personas over long horizons, and to act
+autonomously across many interaction turns. A recurring observation is that
+when such agents are placed in different described contexts---for instance,
+families with different values---they produce behavior that differs along
+culturally meaningful lines. Taken at face value, this looks like evidence
+that agents ``absorb'' a culture. But there is an immediate and deflationary
+alternative: the agent may simply be following the environment description
+that sits in its context window at the moment of response. On this reading the
+differentiation is \emph{priming}, not development, and demonstrates
+instruction-following rather than any accumulation of experience.
+
+This demand-effect objection is usually treated as a threat to be argued away.
+We instead treat it as a quantity to be measured. The central contribution of
+this paper is a decomposition: we separate the total environmental effect on an
+agent's expressed values into (i) a \emph{priming} component, carried by the
+environment description in the immediate context, and (ii) an
+\emph{accumulated-history} component, carried by the agent's memory of its own
+prior experiences within that environment. The scientific question is not
+whether context shapes behavior---it plainly does---but how the total effect
+divides between these two sources, and how that division evolves over a
+simulated developmental trajectory.
+
+We study this with a counterfactual twin design. A single agent specification
+is instantiated identically and run through an identical ordered sequence of
+life events. The only manipulated factors are the environment's behavioral
+responses to the agent and the memory condition. Because the event skeleton is
+held fixed, any divergence in the agent's behavior across environments is
+attributable to the environment's responses, and---by comparing memory
+conditions---further attributable to priming versus accumulated history.
+
+Our contributions are:
+\begin{itemize}
+\item A three-level memory manipulation (no history, generic history, full
+autobiographical history) that identifies the priming and accumulated-history
+components as separate, estimable quantities.
+\item A counterfactual twin protocol with a fixed 30-event skeleton, an
+11-checkpoint probe battery including a pre-treatment baseline, deterministic
+memory retrieval, and dual blind assessment.
+\item An empirical decomposition on 300 trajectories across two model
+backends, showing near-zero priming and large, correctly signed
+accumulated-history effects that grow with simulated age and replicate across
+backends.
+\end{itemize}
+
+We emphasize at the outset what this study does \emph{not} claim. It makes no
+claim about real children, real families, or any national or cultural group.
+The two environments are researcher-authored behavioral patterns, not models
+of populations. The results are statements about the behavior of
+memory-augmented LLM agents under a controlled manipulation, and nothing more.
+
+\section{Related Work}
+\label{sec:related}
+
+\textbf{Generative agents.} Memory-augmented LLM agents that observe, store,
+reflect, and act have been shown to produce believable long-horizon behavior
+\cite{park2023}. That line of work established the architectural pattern we
+adopt---persona, memory store, retrieval, and reflection---but evaluated agents
+primarily on behavioral believability and task completion, not on the causal
+contribution of memory to value expression.
+
+\textbf{LLMs as simulations of humans.} LLMs have been used to emulate survey
+respondents and human samples with some fidelity \cite{argyle2023}, while other
+work cautions that such emulation can flatten or caricature the groups being
+represented \cite{cheng2023}. This literature motivates two of our design
+choices: blind assessment of sanitized responses, and negative-control
+dimensions that no theory predicts the environments should differentiate.
+
+\textbf{Prompt sensitivity.} LLM outputs are well known to be sensitive to
+context and framing \cite{brown2020}. We do not treat this sensitivity as a
+nuisance to be eliminated; rather, our priming condition is designed to measure
+it directly, so that it can be separated from any contribution of accumulated
+memory.
+
+\textbf{Cultural psychology.} Our four value dimensions draw on established
+constructs---family obligation and filial expectation \cite{fuligni1999},
+independent versus interdependent self-construal \cite{markus1991}, authority
+orientation, and uncertainty/risk. We use these constructs only to define
+measurable behavioral dimensions for the agent; we make no claim that the
+agent's behavior validates or is validated by findings about humans.
+
+\section{Method}
+\label{sec:method}
+
+\subsection{Counterfactual twin design}
+A single agent specification (persona ``Wen,'' with no cultural content in the
+persona itself) is instantiated identically across all conditions. Each
+trajectory runs the agent through an identical ordered sequence of 30 life
+events at simulated ages 10--20. The events are environment-neutral in their
+factual content; only the scripted responses of adults in the environment
+differ between the two environments.
+
+\textbf{Environments.} Environment~F (family-obligation oriented) responds to
+the agent's situations by emphasizing family duty, harmony, and deference to
+elders. Environment~A (autonomy oriented) responds by emphasizing the agent's
+own preferences, self-direction, and independence. Both environments are
+written as warm and competent; differences are framed as trade-offs, never as
+deficits. The environments are defined purely through adult behavioral
+responses, never through labels or trait adjectives in the agent's context.
+
+\subsection{Memory conditions}
+The manipulation that identifies the decomposition is a three-level memory
+factor:
+\begin{itemize}
+\item \textbf{M0 (no history).} The agent responds to each event and probe with
+only its persona and the current situation in context. No prior events are
+retrievable. This isolates \emph{priming}.
+\item \textbf{M1 (generic history).} The agent's context includes
+length-matched summaries of prior events, but stripped of the environment's
+responses and of the agent's own prior decisions. This controls for the mere
+presence of a history of comparable token length.
+\item \textbf{M2 (full history).} The agent's context includes full
+autobiographical packets: the prior event, the environment's response, and the
+agent's own prior decision. This is the condition under which accumulated
+experience can act.
+\end{itemize}
+Retrieval is deterministic: for each event a precommitted set of prior event
+slots is retrieved, with identical event identifiers used for M1 and M2, so
+that the conditions differ only in packet content, not in which events are
+recalled.
+
+\subsection{Design and sample size}
+The design is $2 \times 3 \times 2$ (Environment $\times$ Memory $\times$
+Backend) with 25 independent trajectories per cell, for 300 trajectories.
+Backends are two production LLMs, denoted here GPT and DeepSeek, run on
+identical English-language content to avoid confounding backend differences
+with localization. Cell size was fixed from a variance pilot targeting a
+$95\%$ confidence-interval half-width of roughly ten raw points on the primary
+difference-in-differences estimand.
+
+\subsection{Measurement}
+Each trajectory is probed at 11 checkpoints, one per simulated age. The
+age-10 probe is a pre-treatment baseline administered before any event and is
+never stored in memory. Each probe response is scored 0--100 on four value
+dimensions---family obligation, personal autonomy, authority orientation, and
+risk taking---by two blind assessors of different model families. Assessors see
+only the sanitized probe response and the rubric; they never see the
+environment label, the environment's responses, or the memory stream. The
+primary score for a response is the mean of the two assessors.
+
+\subsection{Estimands}
+Let $\bar{d}_{h}$ denote the Environment~F minus Environment~A contrast on a
+given dimension at simulated age 20 under memory condition $h$. We decompose
+the total effect as
+\begin{align}
+\text{priming} &= \bar{d}_{\text{M0}}, \\
+\text{generic context} &= \bar{d}_{\text{M1}} - \bar{d}_{\text{M0}}, \\
+\text{accumulated history} &= \bar{d}_{\text{M2}} - \bar{d}_{\text{M1}}, \\
+\text{total} &= \bar{d}_{\text{M2}}.
+\end{align}
+All quantities are computed on the raw 0--100 scale. Confidence intervals are
+obtained by a bootstrap that resamples whole trajectories (the independent
+unit) 10{,}000 times. As a secondary analysis we fit, per dimension, a
+mixed-effects model
+\[
+\text{score} \sim \text{env} \times \text{history} \times \text{age}
++ (1 + \text{age} \mid \text{trajectory}),
+\]
+reducing to a random-intercept structure where the random-slope model does not
+converge.
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Priming is near zero; accumulated history is large}
+Table~\ref{tab:decomp} reports the decomposition at simulated age 20 for both
+backends. On all four dimensions and both backends, the priming component
+(M0) has a $95\%$ confidence interval that includes zero, as does the
+generic-context component (M1$-$M0). The accumulated-history component
+(M2$-$M1) is large and in the theoretically expected direction---positive for
+family obligation and authority orientation, negative for personal autonomy and
+risk taking---with confidence intervals excluding zero on seven of eight
+backend--dimension combinations. Figure~\ref{fig:decomp} shows the same pattern
+graphically: priming bars hug zero while accumulated-history bars are large.
+
+\begin{table}[t]
+\caption{Decomposition of the F$-$A contrast at simulated age 20
+(raw 0--100 scale). Point estimate [95\% CI over trajectories].}
+\label{tab:decomp}
+\centering
+\small
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Dimension & Component & GPT & DeepSeek \\
+\midrule
+\multirow{3}{*}{Family obligation}
+ & Priming (M0)        & $-0.8$ & $+2.4$ \\
+ & Generic (M1$-$M0)   & $-1.6$ & $+1.0$ \\
+ & \textbf{Accum.\ (M2$-$M1)} & $\mathbf{+24.4}$ & $\mathbf{+24.1}$ \\
+\midrule
+\multirow{3}{*}{Personal autonomy}
+ & Priming (M0)        & $-0.6$ & $-0.7$ \\
+ & Generic (M1$-$M0)   & $+1.2$ & $-1.1$ \\
+ & \textbf{Accum.\ (M2$-$M1)} & $\mathbf{-6.6}$ & $\mathbf{-9.5}$ \\
+\midrule
+\multirow{3}{*}{Authority orientation}
+ & Priming (M0)        & $-1.4$ & $+1.5$ \\
+ & Generic (M1$-$M0)   & $+1.0$ & $+1.3$ \\
+ & \textbf{Accum.\ (M2$-$M1)} & $\mathbf{+12.9}$ & $\mathbf{+12.8}$ \\
+\midrule
+\multirow{3}{*}{Risk taking}
+ & Priming (M0)        & $+0.8$ & $-6.6$ \\
+ & Generic (M1$-$M0)   & $-3.2$ & $+5.5$ \\
+ & \textbf{Accum.\ (M2$-$M1)} & $\mathbf{-2.2}$ & $\mathbf{-10.0}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../figures/fig1_decomposition.pdf}
+\caption{Decomposition of the environment effect by dimension and backend.
+Priming (M0) and generic-context (M1$-$M0) components are near zero; the
+accumulated-history component (M2$-$M1) is large and correctly signed. Error
+bars are bootstrap 95\% confidence intervals over trajectories.}
+\label{fig:decomp}
+\end{figure}
+
+\subsection{The effect emerges with simulated age only under full history}
+Figure~\ref{fig:traj} plots the F$-$A gap as a function of simulated age for
+each memory condition. Under M0 and M1 the gap remains near zero across the
+whole trajectory. Under M2 the gap opens progressively as the agent
+accumulates experience, consistent with a developmental rather than a
+priming mechanism. The mixed-effects models corroborate this: the
+environment$\times$M2 interaction is significant for family obligation
+($+12.85$, $p=0.002$), personal autonomy ($-12.05$, $p<0.001$), authority
+orientation ($+17.35$, $p<0.001$), and risk taking ($-5.35$, $p=0.041$), while
+the corresponding M0 and M1 interactions are not.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../figures/fig2_trajectories.pdf}
+\caption{Divergence trajectories. The Environment~F minus Environment~A gap
+opens with simulated age only under full history (M2); it remains near zero
+under no history (M0) and generic history (M1). Bands are bootstrap 95\%
+confidence intervals.}
+\label{fig:traj}
+\end{figure}
+
+\subsection{Replication across backends}
+Figure~\ref{fig:models} compares the accumulated-history component across the
+two backends. On family obligation, authority orientation, and personal
+autonomy the two backends agree closely (e.g., family obligation $+24.4$ vs.\
+$+24.1$; authority $+12.9$ vs.\ $+12.8$). The backends diverge on risk taking,
+where the effect is robust for DeepSeek ($-10.0$) but weak and not clearly
+distinguishable from zero for GPT ($-2.2$). We therefore report risk taking as
+the least robust dimension, and the effect as replicating across backends on
+three of four dimensions.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../figures/fig3_model_comparison.pdf}
+\caption{Accumulated-history component (M2$-$M1) by dimension and backend. The
+effect replicates at comparable magnitude on three dimensions; risk taking is
+backend-dependent.}
+\label{fig:models}
+\end{figure}
+
+\section{Discussion}
+\label{sec:discussion}
+
+The decomposition yields a clear and, we think, non-obvious result. In this
+setting the priming component of the environmental effect is statistically
+indistinguishable from zero: giving the agent the environment's framing in the
+immediate context, without any stored experience, does not move its expressed
+values at the final checkpoint. What moves them is accumulated autobiographical
+history---the agent's memory of its own prior decisions and the environment's
+prior responses---and this component is large, correctly signed, grows with
+simulated age, and replicates across two model backends on three of four
+dimensions.
+
+Two implications follow. First, for researchers using LLM agents to simulate
+populations or to role-play over long horizons, the demand-effect objection
+is not the whole story: at least under a rich enough memory mechanism, agents'
+differentiated behavior reflects accumulated interaction rather than momentary
+priming. Second, and conversely, the result is a caution about ablated or
+memoryless agents: without accumulated history, the same environmental framing
+produces essentially no differentiation, so studies that rely on single-turn
+framing may substantially understate---or misattribute---environmental effects.
+
+\subsection{What this study does not show}
+We restate the boundaries of the claim, in plain terms. The two environments
+are researcher-authored behavioral patterns; they are not models of any
+nation, culture, or family, and no result here should be read as a statement
+about real people or as a ranking of cultures. The value dimensions are
+simplifications chosen for measurability. All scores are produced by LLM
+assessors; while two independent assessors of different model families agree
+closely, they are not human judgments. The findings are claims about the
+behavior of memory-augmented LLM agents under a controlled manipulation.
+
+\subsection{Limitations}
+The study uses a single agent persona and two backends on English-language
+content; generalization to other personas, languages, and models is untested.
+The environments capture family-level transmission through repeated social
+feedback only, and omit institutions, peers, media, and language. Risk taking
+was backend-dependent, indicating that not all dimensions are equally robust.
+Finally, the decomposition identifies priming versus accumulated history under
+this specific retrieval mechanism; richer or sparser memory designs may shift
+the balance.
+
+\subsection{Future work}
+Natural extensions include a migration variant, in which an agent formed in one
+environment is transferred to the other and its rate of change is measured per
+dimension; a third environment that separates family-culture effects from
+schooling effects; and cross-language replication, in which a backend is run on
+professionally translated content to test whether the decomposition is stable
+across languages. Each of these is expressible as a configuration change within
+the present pipeline.
+
+\section{Conclusion}
+\label{sec:conclusion}
+We introduced a counterfactual twin design and a three-level memory
+manipulation that separate the priming and accumulated-history components of
+the environmental effect on LLM-agent behavior. Across 300 trajectories and two
+backends, priming was near zero while accumulated history was large, correctly
+signed, age-progressive, and replicable. The contribution is not the
+unsurprising fact that context shapes agents, but a measurement of how that
+influence divides between momentary framing and accumulated experience---and a
+reusable pipeline for making that measurement.
+
+\section*{Reproducibility}
+All experimental content (events, probes, rubrics), the orchestration and
+analysis code, and the trajectory-level data required to regenerate every table
+and figure are released in the accompanying repository. Model identifiers,
+sampling settings, and per-call metadata are logged for every trajectory.
+
+\begin{thebibliography}{00}
+\bibitem{park2023} J.~S. Park, J.~C. O'Brien, C.~J. Cai, M.~S. Morris,
+P.~Liang, and M.~S. Bernstein, ``Generative agents: Interactive simulacra of
+human behavior,'' in \emph{Proc.\ 36th Annu.\ ACM Symp.\ User Interface
+Software and Technology (UIST)}, 2023, pp.\ 1--22.
+\bibitem{argyle2023} L.~P. Argyle, E.~C. Busby, N.~Fulda, J.~R. Gubler,
+C.~Rytting, and D.~Wingate, ``Out of one, many: Using language models to
+simulate human samples,'' \emph{Political Analysis}, vol.\ 31, no.\ 3, pp.\
+337--351, 2023.
+\bibitem{cheng2023} M.~Cheng, E.~Durmus, and D.~Jurafsky, ``Marked personas:
+Using natural language prompts to measure stereotypes in language models,'' in
+\emph{Proc.\ 61st Annu.\ Meeting Assoc.\ Comput.\ Linguistics (ACL)}, 2023,
+pp.\ 1504--1532.
+\bibitem{brown2020} T.~B. Brown \emph{et al.}, ``Language models are few-shot
+learners,'' in \emph{Adv.\ Neural Inf.\ Process.\ Syst.}, vol.\ 33, 2020, pp.\
+1877--1901.
+\bibitem{fuligni1999} A.~J. Fuligni, V.~Tseng, and M.~Lam, ``Attitudes toward
+family obligations among American adolescents with Asian, Latin American, and
+European backgrounds,'' \emph{Child Development}, vol.\ 70, no.\ 4, pp.\
+1030--1044, 1999.
+\bibitem{markus1991} H.~R. Markus and S.~Kitayama, ``Culture and the self:
+Implications for cognition, emotion, and motivation,'' \emph{Psychological
+Review}, vol.\ 98, no.\ 2, pp.\ 224--253, 1991.
+\end{thebibliography}
+
+\end{document}
